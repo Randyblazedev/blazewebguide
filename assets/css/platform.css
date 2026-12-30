@@ -189,3 +189,31 @@ textarea.editor{width:100%;min-height:220px;background:#14161b;color:#dce3f0;bor
   .ai-panel{right:12px;left:12px;width:auto;bottom:130px}
 }
 @media(min-width:901px){.bottom-nav{display:none}}
+
+
+/* Lesson reading and navigation */
+.lesson-body p{margin:0 0 1.15em;overflow-wrap:anywhere}
+.lesson-body{max-width:72ch}
+.module-context{font-weight:600;line-height:1.4;margin-bottom:12px}
+.module-steps{max-height:55vh;overflow-y:auto;overscroll-behavior:contain}
+.module-steps .step{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:9px 6px}
+.module-steps .step:hover,.module-steps .step.current{background:var(--accent-soft);color:var(--ink)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hero .stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hero .stat{min-width:0}
+.level-card{height:100%}
+@media(max-width:900px){
+  .bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted);min-width:56px;border:0;background:transparent}
+  .bottom-nav button span{font-size:18px}
+  .bottom-nav button.active{color:var(--accent)}
+  .ai-fab{right:14px;bottom:80px;width:42px;height:42px}
+  .lesson-side{order:-1}
+  .module-steps{max-height:150px}
+  .hero .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .continue{flex-wrap:wrap}
+}
+@media(max-width:480px){
+  .lesson-main{padding:20px 15px}
+  .lesson-nav .btn{flex:1}
+  .hero{padding-top:8px}
+}
