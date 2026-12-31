@@ -1,5 +1,6 @@
 (function(){
   var app=document.getElementById('app');
+  var tutorThreads={};
   var state={view:'home',level:null,lesson:null,content:null,openAuth:false};
 
   function hash(){
@@ -72,22 +73,52 @@
       feedback(false,'Not quite. Write real HTML with opening and closing tags, some visible text, and a proper page structure.');
     }
   }
-  function sendAI(){
-    var input=document.getElementById('ai-input'),msgs=document.getElementById('ai-msgs');
-    if(!input||!msgs)return;
-    var text=input.value.trim();if(!text)return;
-    input.value='';
-    msgs.insertAdjacentHTML('beforeend','<div class="msg user">'+Views.esc(text)+'</div>');
-    msgs.insertAdjacentHTML('beforeend','<div class="msg bot" data-typing>Thinking…</div>');
+  function tutorContext(){
+    var found=state.view==='lesson'&&state.level&&state.lesson?Store.findLesson(state.level,state.lesson):null;
+    return {key:found?state.level+'/'+state.lesson:'general',title:found?found.lesson.title:'Web development',challenge:found?(found.lesson.challenge||''):''};
+  }
+  function tutorThread(key){
+    if(!tutorThreads[key])tutorThreads[key]={messages:[],pending:false};
+    return tutorThreads[key];
+  }
+  function paintTutor(){
+    var ctx=tutorContext(),thread=tutorThread(ctx.key);
+    var label=document.getElementById('ai-context'),msgs=document.getElementById('ai-msgs');
+    if(label)label.textContent=ctx.title;
+    if(!msgs)return;
+    msgs.replaceChildren();
+    function line(type,text){
+      var el=document.createElement('div');el.className='msg '+type;el.textContent=text;msgs.appendChild(el);
+    }
+    if(!thread.messages.length)line('bot','Ask for an explanation, a hint, or a quick quiz.');
+    thread.messages.forEach(function(msg){line(msg.type,msg.text);});
+    if(thread.pending)line('bot','Thinking…');
     msgs.scrollTop=msgs.scrollHeight;
-    Store.askTutor(text,function(reply){
-      var t=msgs.querySelector('[data-typing]');
-      if(t)t.remove();
-      msgs.insertAdjacentHTML('beforeend','<div class="msg bot">'+Views.esc(reply)+'</div>');
-      msgs.scrollTop=msgs.scrollHeight;
+  }
+  function sendAI(){
+    var input=document.getElementById('ai-input');if(!input)return;
+    var question=input.value.trim(),ctx=tutorContext(),thread=tutorThread(ctx.key);
+    if(!question||thread.pending)return;
+    input.value='';
+    thread.messages.push({type:'user',text:question});
+    thread.pending=true;paintTutor();
+    var history=thread.messages.slice(-6).map(function(m){return (m.type==='user'?'Learner':'Tutor')+': '+m.text;}).join('\n');
+    var prompt='Lesson: '+ctx.title+'\nExercise: '+(ctx.challenge||'General questions')+'\nConversation:\n'+history+'\nRespond to the latest learner question. Explain clearly and offer a small next step.';
+    Store.askTutor(prompt,function(reply){
+      thread.pending=false;
+      thread.messages.push({type:'bot',text:reply});
+      if(thread.messages.length>30)thread.messages=thread.messages.slice(-30);
+      if(tutorContext().key===ctx.key)paintTutor();
     });
   }
   function bind(){
+    paintTutor();
+    var reflection=document.getElementById('lesson-reflection');
+    if(reflection&&state.view==='lesson'){
+      var draftKey='bwg_reflection_'+state.level+'_'+state.lesson;
+      try{reflection.value=localStorage.getItem(draftKey)||'';}catch(e){}
+      reflection.addEventListener('input',function(){try{localStorage.setItem(draftKey,reflection.value);}catch(e){}});
+    }
     document.querySelectorAll('[data-go]').forEach(function(el){
       el.addEventListener('click',function(e){
         if(el.hasAttribute('disabled')||el.dataset.locked)return;
@@ -113,6 +144,24 @@
         else if(a==='chal-submit')submitChallenge();
         else if(a==='mark-done'){
           Store.completeLesson(el.dataset.level,el.dataset.id,'',function(){render();});
+        }
+        else if(a==='lesson-jump'){
+          var target=document.getElementById(el.dataset.target);
+          if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+        }
+        else if(a==='ai-reflection'){
+          var note=document.getElementById('lesson-reflection');
+          document.getElementById('ai-panel').classList.add('open');
+          document.getElementById('ai-input').value=note&&note.value.trim()?'Review my explanation and point out one thing to improve: '+note.value.trim():'Ask me a question to check my understanding of this lesson.';
+          document.getElementById('ai-input').focus();
+        }
+        else if(a==='ai-help'){
+          document.getElementById('ai-panel').classList.add('open');
+          document.getElementById('ai-input').value='Give me a hint for this exercise without giving away the answer.';
+          document.getElementById('ai-input').focus();
+        }
+        else if(a==='ai-starter'){
+          document.getElementById('ai-input').value=el.dataset.prompt;sendAI();
         }
         else if(a==='ai-toggle')document.getElementById('ai-panel').classList.toggle('open');
         else if(a==='ai-close')document.getElementById('ai-panel').classList.remove('open');
