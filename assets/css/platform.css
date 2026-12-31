@@ -217,3 +217,34 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
   .lesson-nav .btn{flex:1}
   .hero{padding-top:8px}
 }
+
+
+/* Learning dashboard and guided lessons */
+.hero{position:relative;padding:clamp(22px,4vw,40px);margin-bottom:20px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 95% 0%,#f8dfc9 0%,transparent 44%),var(--surface)}
+.hero .display{max-width:700px}
+.hero .stats-row{margin-bottom:0}
+.hero .stat{background:#ffffffb8;border-color:var(--line);padding:14px 18px}
+.lesson-guide,.ai-starters{display:flex;flex-wrap:wrap;gap:8px}
+.lesson-guide{margin:0 0 26px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lesson-guide button,.ai-starters button{border:1px solid var(--line2);background:var(--surface);color:var(--muted);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600}
+.lesson-guide button:hover,.ai-starters button:hover{background:var(--accent-soft);color:var(--accent)}
+.lesson-body h2,.chal-box h2,.reflection h2{font-family:var(--display);font-size:1.35rem;line-height:1.3;letter-spacing:-.02em;margin:0 0 14px;color:var(--ink)}
+.lesson-body section+section{margin-top:28px}
+.lesson-body section,.chal-box,.reflection{scroll-margin-top:80px}
+.tutor-help{margin:0 0 16px}
+.reflection{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}
+.reflection p{color:var(--muted);font-size:14px;margin-bottom:12px}
+.reflection label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+.reflection textarea{width:100%;resize:vertical;min-height:90px;border:1px solid var(--line2);border-radius:9px;padding:10px;background:var(--surface);font:inherit;font-size:14px}
+.reflection .btn{margin-top:10px}
+.ai-head p{font-size:11px;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
+.ai-starters{padding:8px 12px;border-top:1px solid var(--line)}
+.ai-starters button{font-size:11px;padding:5px 9px}
+.ai-panel{max-height:min(560px,calc(100dvh - 110px))}
+.ai-msgs{min-height:100px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){
+  .hero{padding:22px 18px}
+  .lesson-side{order:0}
+  .ai-panel{max-height:calc(100dvh - 145px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card-hover{transition:none}}
