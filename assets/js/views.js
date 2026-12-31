@@ -135,10 +135,7 @@ var Views = (function(){
     }).join(''):'<p>This lesson is being prepared. Check back shortly.</p>';
     var code=c.codeExample?'<section id="lesson-example"><h2>2. Study the example</h2><pre><code>'+esc(c.codeExample)+'</code></pre></section>':'';
     var chal=les.challenge?'<section class="chal-box" id="lesson-practice"><h2>'+ (c.codeExample?'3. Practice':'2. Practice') +'</h2><p class="chal-desc">'+esc(les.challenge)+'</p><button class="btn btn-ghost tutor-help" data-action="ai-help">Ask for a hint</button>'+
-      '<div class="editor-wrap"><div class="editor-bar"><span>index.html</span><button data-action="chal-run">▶ Preview</button>'+
-      '<button class="ghost" data-action="chal-reset">↺ Reset</button></div>'+
-      '<textarea class="editor" id="chal-editor" spellcheck="false"></textarea></div>'+
-      '<div class="preview-wrap"><div class="bar">Live preview</div><iframe id="chal-preview" title="Preview"></iframe></div>'+
+      Practice.markup(les)+
       '<div class="feedback" id="chal-feedback"></div>'+
       '<div class="lesson-nav"><button class="btn btn-accent" data-action="chal-submit">Submit challenge</button>'+
       (next?'<button class="btn btn-ghost" data-go="lesson" data-level="'+level+'" data-id="'+next+'">Next lesson →</button>':'')+'</div></section>':'';
