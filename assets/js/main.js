@@ -44,34 +44,23 @@
     if(v==='lesson')seedEditor();
   }
   function seedEditor(){
-    var ta=document.getElementById('chal-editor'),frame=document.getElementById('chal-preview');
-    if(!ta)return;
     var found=Store.findLesson(state.level,state.lesson);
-    var seed='<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>My page</title>\n</head>\n<body>\n  <h1>Hello, world</h1>\n  <p>Start here and build your answer.</p>\n</body>\n</html>';
-    if(state.content&&found&&state.content[state.lesson]&&state.content[state.lesson].codeExample)seed=state.content[state.lesson].codeExample;
-    ta.value=seed;
-    if(frame)frame.srcdoc=seed;
+    Practice.mount(found?found.lesson:null);
   }
   function feedback(ok,msg){
     var el=document.getElementById('chal-feedback');if(!el)return;
     el.className='feedback show '+(ok?'ok':'err');
-    el.innerHTML=msg;
+    el.textContent=msg;
   }
   function submitChallenge(){
-    var ta=document.getElementById('chal-editor');if(!ta)return;
-    var code=ta.value.trim(),lower=code.toLowerCase();
-    var hasTags=/<[a-z][\s\S]*>/i.test(code);
-    var text=code.replace(/<[^>]*>/g,'').replace(/<!doctype[^>]*>/gi,'').trim();
-    var structure=/<(!doctype|html|head|body|h1|p|div|section|main)/i.test(code);
-    if(hasTags&&text.length>8&&structure){
-      Store.completeLesson(state.level,state.lesson,code,function(){
-        feedback(true,'✓ Challenge passed. Nice work.');
-        var next=Store.nextLesson(state.level,state.lesson);
-        setTimeout(function(){next?go('lesson',state.level,next):go('level',state.level);},900);
-      });
-    }else{
-      feedback(false,'Not quite. Write real HTML with opening and closing tags, some visible text, and a proper page structure.');
-    }
+    var result=Practice.check();
+    if(!result.ok){feedback(false,result.message);return;}
+    var level=state.level,id=state.lesson;
+    Store.completeLesson(level,id,Practice.answer(),function(){
+      feedback(true,result.checks?'Basic checks passed. Review your preview and the original task for the remaining details.':'Self-review saved. Lesson marked complete.');
+      var button=document.querySelector('[data-action="chal-submit"]');
+      if(button){button.textContent='Completed';button.disabled=true;}
+    });
   }
   function tutorContext(){
     var found=state.view==='lesson'&&state.level&&state.lesson?Store.findLesson(state.level,state.lesson):null;
@@ -137,10 +126,9 @@
           body.style.display=body.style.display==='none'?'block':'none';
         }
         else if(a==='chal-run'){
-          var ta=document.getElementById('chal-editor'),f=document.getElementById('chal-preview');
-          if(ta&&f)f.srcdoc=ta.value;
+          Practice.preview();
         }
-        else if(a==='chal-reset')seedEditor();
+        else if(a==='chal-reset'){Practice.reset();var feedbackBox=document.getElementById('chal-feedback');if(feedbackBox)feedbackBox.className='feedback';}
         else if(a==='chal-submit')submitChallenge();
         else if(a==='mark-done'){
           Store.completeLesson(el.dataset.level,el.dataset.id,'',function(){render();});
