@@ -64,6 +64,19 @@ var Practice=(function(){
     var link=Array.from(doc.querySelectorAll('link[rel="stylesheet"]')).find(function(el){return el.getAttribute('href')==='styles.css';});
     var style=doc.createElement('style');style.textContent=d.css;
     if(link)link.replaceWith(style);else doc.head.appendChild(style);
+    if(d.js.trim()){
+      var output=doc.createElement('pre');output.id='practice-console';output.style.cssText='padding:12px;background:#171b24;color:#e2e8f0;white-space:pre-wrap';output.textContent='Console output\n';doc.body.appendChild(output);
+      var setup=doc.createElement('script');
+      setup.textContent='('+function(){
+        var out=document.getElementById('practice-console'),original=console.log;
+        console.log=function(){
+          var values=Array.from(arguments).map(function(v){try{return typeof v==='object'?JSON.stringify(v):String(v);}catch(e){return String(v);}});
+          out.textContent+=values.join(' ')+'\n';original.apply(console,arguments);
+        };
+        window.addEventListener('error',function(e){out.textContent+='Error: '+e.message+'\n';});
+      }.toString()+')();';
+      doc.body.appendChild(setup);
+    }
     var script=doc.createElement('script');script.textContent=d.js;doc.body.appendChild(script);
     frame.srcdoc='<!doctype html>\n'+doc.documentElement.outerHTML;
   }
