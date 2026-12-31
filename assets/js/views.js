@@ -37,12 +37,11 @@ var Views = (function(){
       '</div></header>';
   }
   function bottomNav(view){
-    return '<nav class="bottom-nav">'+
-      '<a data-go="home" class="'+(view==='home'?'active':'')+'"><span>⌂</span>Home</a>'+
-      '<a data-go="paths" class="'+(view==='paths'||view==='level'?'active':'')+'"><span>◫</span>Paths</a>'+
-      '<a data-go="profile" class="'+(view==='profile'?'active':'')+'"><span>◉</span>Profile</a>'+
-      '<a data-go="certificates" class="'+(view==='certificates'?'active':'')+'"><span>✦</span>Certs</a>'+
-    '</nav>';
+    var items=[['home','⌂','Home'],['paths','◫','Paths'],['profile','◉','Profile'],['certificates','✦','Certs']];
+    return '<nav class="bottom-nav" aria-label="Mobile navigation">'+items.map(function(item){
+      var active=view===item[0]||(item[0]==='paths'&&(view==='level'||view==='lesson'));
+      return '<button type="button" data-go="'+item[0]+'" class="'+(active?'active':'')+'" '+(active?'aria-current="page"':'')+'><span aria-hidden="true">'+item[1]+'</span>'+item[2]+'</button>';
+    }).join('')+'</nav>';
   }
   function aiDock(){
     return '<button class="ai-fab" data-action="ai-toggle" title="Ask the tutor">✦</button>'+
@@ -81,7 +80,7 @@ var Views = (function(){
       '<div class="stat"><div class="n">'+done+'</div><div class="l">Completed</div></div>'+
       '<div class="stat"><div class="n">'+Math.round(done/(total||1)*100)+'%</div><div class="l">Overall</div></div></div></section>'+
       resumeHtml+
-      '<div style="margin:32px 0 14px"><h2 class="section-title">Choose your path</h2><p style="color:var(--muted);font-size:13px">Complete a level to unlock the next.</p></div>'+
+      '<div style="margin:32px 0 14px"><h2 class="section-title">Choose your path</h2><p style="color:var(--muted);font-size:13px">Explore the four levels. Complete a level to unlock the next.</p></div>'+
       '<div class="grid g2">'+cards+'</div>');
   }
   function paths(){
@@ -122,20 +121,14 @@ var Views = (function(){
     if(!found)return home();
     var les=found.lesson,c=content[id]||{};
     var next=Store.nextLesson(level,id);
-    var steps=[];
-    var lvls=Store.LEVELS;
-    lvls.forEach(function(k){
-      var l=CURRICULUM[k];if(!l)return;
-      l.modules.forEach(function(m){
-        m.lessons.forEach(function(x){
-          if(steps.length<6)steps.push({k:k,id:x.id,title:x.title,done:!!Store.getProgress()[x.id],current:x.id===id});
-        });
-      });
-    });
-    var stepHtml=steps.slice(0,5).map(function(s){
-      return '<div class="step '+(s.done?'done':'')+' '+(s.current?'current':'')+'"><span class="n">'+(s.done?'✓':(s.current?'•':''))+'</span>'+esc(s.title)+'</div>';
+    var lessons=CURRICULUM[level].modules[found.mi].lessons;
+    var stepHtml=lessons.map(function(x){
+      var done=!!Store.getProgress()[x.id],current=x.id===id;
+      return '<button type="button" class="step '+(done?'done ':'')+(current?'current':'')+'" data-go="lesson" data-level="'+level+'" data-id="'+x.id+'" '+(current?'aria-current="page"':'')+'><span class="n">'+(done?'✓':current?'•':'')+'</span><span>'+esc(x.title)+'</span></button>';
     }).join('');
-    var body=c.content?c.content:'<p>This lesson is being prepared. Check back shortly.</p>';
+    var body=c.content?String(c.content).split(/\n\s*\n/).map(function(p){
+      return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>';
+    }).join(''):'<p>This lesson is being prepared. Check back shortly.</p>';
     var code=c.codeExample?'<h3>Example</h3><pre><code>'+esc(c.codeExample)+'</code></pre>':'';
     var chal=les.challenge?'<div class="chal-box"><h3>Your challenge</h3><p class="chal-desc">'+esc(les.challenge)+'</p>'+
       '<div class="editor-wrap"><div class="editor-bar"><span>index.html</span><button data-action="chal-run">▶ Preview</button>'+
@@ -153,7 +146,7 @@ var Views = (function(){
       '<div class="lesson-nav"><button class="btn btn-ghost" data-go="level" data-level="'+level+'">← Back to path</button>'+
       (!les.challenge?'<button class="btn btn-primary" data-action="mark-done" data-level="'+level+'" data-id="'+id+'">Mark complete ✓</button>':'')+
       (next?'<button class="btn btn-primary" data-go="lesson" data-level="'+level+'" data-id="'+next+'">Next lesson →</button>':'')+'</div>'+
-      '</div><aside class="lesson-side"><div class="side-box"><h4>Your progress</h4>'+stepHtml+'</div>'+
+      '</div><aside class="lesson-side"><div class="side-box"><h4>Current module</h4><p class="module-context">'+esc(found.module.title)+'</p><div class="module-steps">'+stepHtml+'</div>'+'</div>'+
       '<div class="side-box"><h4>Need help?</h4><p style="font-size:13px;color:var(--muted)">Ask the tutor in the bottom-right corner — it can explain any concept in this lesson.</p></div></aside></div>',level);
   }
   function profile(){
