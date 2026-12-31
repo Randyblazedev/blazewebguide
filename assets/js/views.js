@@ -44,10 +44,14 @@ var Views = (function(){
     }).join('')+'</nav>';
   }
   function aiDock(){
-    return '<button class="ai-fab" data-action="ai-toggle" title="Ask the tutor">✦</button>'+
-      '<div class="ai-panel" id="ai-panel"><div class="ai-head"><span>Ask the tutor</span><button class="btn btn-ghost btn-sm" data-action="ai-close">×</button></div>'+
-      '<div class="ai-msgs" id="ai-msgs"><div class="msg bot">Hey. Stuck on a concept? Ask me anything about web development.</div></div>'+
-      '<div class="ai-input"><input id="ai-input" placeholder="e.g. What is the DOM?" aria-label="Ask the tutor"><button data-action="ai-send">Send</button></div></div>';
+    return '<button class="ai-fab" data-action="ai-toggle" title="Open AI tutor" aria-label="Open AI tutor">✦</button>'+
+      '<section class="ai-panel" id="ai-panel" aria-label="AI tutor">'+
+      '<div class="ai-head"><div><strong>AI tutor</strong><p id="ai-context">Web development</p></div><button class="btn btn-ghost btn-sm" data-action="ai-close" aria-label="Close tutor">×</button></div>'+
+      '<div class="ai-msgs" id="ai-msgs" role="log" aria-live="polite"><div class="msg bot">Ask for an explanation, a hint, or a quick quiz.</div></div>'+
+      '<div class="ai-starters"><button data-action="ai-starter" data-prompt="Explain this lesson in simpler terms.">Explain simply</button>'+
+      '<button data-action="ai-starter" data-prompt="Give me a hint for the current exercise without giving away the answer.">Give a hint</button>'+
+      '<button data-action="ai-starter" data-prompt="Quiz me on this lesson with one question at a time.">Quiz me</button></div>'+
+      '<div class="ai-input"><input id="ai-input" placeholder="Ask about this lesson…" aria-label="Ask the AI tutor"><button data-action="ai-send">Send</button></div></section>';
   }
   function shell(view,crumb,content,level){
     return '<div class="shell">'+sidebar(view,level)+'<div class="main">'+topbar(crumb)+
@@ -72,9 +76,9 @@ var Views = (function(){
       '<div class="continue"><div class="icon">✦</div><div class="info"><div class="k">Ready when you are</div><div class="t">Start the Beginner path</div></div>'+
       '<button class="btn btn-accent btn-sm" data-go="level" data-level="beginner">Start</button></div>';
     return shell('home','<b>Overview</b>',
-      '<section class="hero"><span class="eyebrow">A complete web development curriculum</span>'+
-      '<h1 class="display">Learn to build the web.<br><em>One lesson at a time.</em></h1>'+
-      '<p class="lede">1,050 hands-on lessons across four levels — from your first HTML tag to production-ready system design. Each level builds on the last, and you only move forward when you can actually do the work.</p>'+
+      '<section class="hero"><span class="eyebrow">Learning dashboard</span>'+
+      '<h1 class="display">Your web development journey</h1>'+
+      '<p class="lede">Build your skills one lesson at a time. Read the concept, study an example, practice what you learned, and ask the tutor when you need help.</p>'+
       '<div class="stats-row"><div class="stat"><div class="n">'+total+'</div><div class="l">Lessons</div></div>'+
       '<div class="stat"><div class="n">4</div><div class="l">Levels</div></div>'+
       '<div class="stat"><div class="n">'+done+'</div><div class="l">Completed</div></div>'+
@@ -129,20 +133,24 @@ var Views = (function(){
     var body=c.content?String(c.content).split(/\n\s*\n/).map(function(p){
       return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>';
     }).join(''):'<p>This lesson is being prepared. Check back shortly.</p>';
-    var code=c.codeExample?'<h3>Example</h3><pre><code>'+esc(c.codeExample)+'</code></pre>':'';
-    var chal=les.challenge?'<div class="chal-box"><h3>Your challenge</h3><p class="chal-desc">'+esc(les.challenge)+'</p>'+
+    var code=c.codeExample?'<section id="lesson-example"><h2>2. Study the example</h2><pre><code>'+esc(c.codeExample)+'</code></pre></section>':'';
+    var chal=les.challenge?'<section class="chal-box" id="lesson-practice"><h2>'+ (c.codeExample?'3. Practice':'2. Practice') +'</h2><p class="chal-desc">'+esc(les.challenge)+'</p><button class="btn btn-ghost tutor-help" data-action="ai-help">Ask for a hint</button>'+
       '<div class="editor-wrap"><div class="editor-bar"><span>index.html</span><button data-action="chal-run">▶ Preview</button>'+
       '<button class="ghost" data-action="chal-reset">↺ Reset</button></div>'+
       '<textarea class="editor" id="chal-editor" spellcheck="false"></textarea></div>'+
       '<div class="preview-wrap"><div class="bar">Live preview</div><iframe id="chal-preview" title="Preview"></iframe></div>'+
       '<div class="feedback" id="chal-feedback"></div>'+
       '<div class="lesson-nav"><button class="btn btn-accent" data-action="chal-submit">Submit challenge</button>'+
-      (next?'<button class="btn btn-ghost" data-go="lesson" data-level="'+level+'" data-id="'+next+'">Next lesson →</button>':'')+'</div></div>':'';
+      (next?'<button class="btn btn-ghost" data-go="lesson" data-level="'+level+'" data-id="'+next+'">Next lesson →</button>':'')+'</div></section>':'';
     return shell('lesson','<b>'+Store.NAMES[level]+'</b> / '+esc(found.module.title),
       '<div class="lesson-layout"><div class="lesson-main">'+
       '<h1>'+esc(les.title)+'</h1><div class="lesson-meta"><span>'+esc(les.duration||'')+'</span><span>'+Store.NAMES[level]+'</span>'+
       '<span>'+(Store.getProgress()[id]?'✓ Completed':'Not completed')+'</span></div>'+
-      '<div class="lesson-body">'+body+code+'</div>'+chal+
+      '<div class="lesson-guide" aria-label="Lesson sections"><button data-action="lesson-jump" data-target="lesson-read">1 Read</button>'+(c.codeExample?'<button data-action="lesson-jump" data-target="lesson-example">2 Example</button>':'')+(les.challenge?'<button data-action="lesson-jump" data-target="lesson-practice">Practice</button>':'')+'</div>'+
+      '<div class="lesson-body"><section id="lesson-read"><h2>1. Understand the concept</h2>'+body+'</section>'+code+'</div>'+chal+
+      '<section class="reflection"><h2>Check your understanding</h2><p>Explain the idea in your own words. What would you change in the example, and why?</p>'+
+      '<label for="lesson-reflection">Your notes</label><textarea id="lesson-reflection" rows="4" placeholder="Write your explanation here…"></textarea>'+
+      '<button class="btn btn-ghost" data-action="ai-reflection">Discuss with the tutor</button></section>'+
       '<div class="lesson-nav"><button class="btn btn-ghost" data-go="level" data-level="'+level+'">← Back to path</button>'+
       (!les.challenge?'<button class="btn btn-primary" data-action="mark-done" data-level="'+level+'" data-id="'+id+'">Mark complete ✓</button>':'')+
       (next?'<button class="btn btn-primary" data-go="lesson" data-level="'+level+'" data-id="'+next+'">Next lesson →</button>':'')+'</div>'+
